@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideojuegosDB</title>
+    <link rel="stylesheet" href="/estilo.css"> 
+</head>
+
+<body>
+    <h1>VideojuegosDB 🎮</h1>
+
+    <form id="Form" class="buttons">
+        <button type="button" data-type="mario">🍄</button>
+        <button type="button" data-type="zelda">🧝‍♂️</button>
+        <button type="button" data-type="godofwar">🪓</button>
+    </form>
+
+    <div id="Container">
+        </div>
+
+    <script>
+        document.querySelectorAll("#Form button").forEach(button => {
+            button.addEventListener("click", async (event) => {
+                const type = event.target.closest('button').getAttribute("data-type").toLowerCase();
+
+                
+                const response = await fetch(`/videogame/${type}`);
+                const videojuego = await response.json(); 
+
+                const contenedor = document.getElementById("Container");
+                
+                if (videojuego.error) {
+                    contenedor.innerHTML = "<h2>Videojuego no encontrado</h2>";
+                } else {
+                   
+                    contenedor.innerHTML = `
+            <h2>${videojuego.nombre} (v${videojuego.version})</h2>
+            <p>${videojuego.descripcion}</p>
+                        
+            <h3>Etiquetas:</h3>
+            <ul class="lista-custom">
+                 ${videojuego.etiquetas.map(etiqueta => `<li>${etiqueta}</li>`).join("")}
+            </ul>
+
+            <h3>Personajes:</h3>
+            <div>
+            ${videojuego.Personajes.map(personaje => `
+            <div class="personaje-card">
+            <h4>${personaje["Nombre personaje"]}</h4>
+                                    
+            <h5>Herramientas:</h5>
+            <ul class="lista-custom">
+            ${personaje.Herramientas.map(herramienta => `<li>${herramienta}</li>`).join("")}
+            </ul>
+
+            <h5>Habilidades:</h5>
+            <ul class="lista-custom">
+            ${personaje.Habilidades.map(habilidad => `<li>${habilidad}</li>`).join("")}
+            </ul>
+             </div>
+            `).join("")}
+             </div>
+                    `;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
